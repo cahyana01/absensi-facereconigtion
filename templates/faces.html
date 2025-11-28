@@ -1,0 +1,88 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>Daftar Wajah Terdaftar</h3>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addFaceModal">+ Tambah Wajah</button>
+</div>
+
+<table id="faceTable" class="table table-hover">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nama</th>
+            <th>Jumlah Foto</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for face in faces %}
+        <tr>
+            <td>{{ face.person_id }}</td>
+            <td>{{ face.name }}</td>
+            <td>{{ face.photo_count }}</td>
+            <td>
+                <button class="btn btn-sm btn-danger" onclick="deleteFace('{{ face.person_id }}')">🗑️ Hapus</button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Modal Tambah Wajah -->
+<div class="modal fade" id="addFaceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5>Tambah Wajah Baru</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addFaceForm">
+                    <div class="mb-3">
+                        <label>ID Karyawan</label>
+                        <input type="text" name="person_id" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Nama</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Foto (max 10, .jpg/.png)</label>
+                        <input type="file" name="photos" multiple accept="image/*" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteFace(id) {
+    if (!confirm('Hapus wajah dengan ID ' + id + '?')) return;
+    fetch('/delete_face/' + id, {method: 'DELETE'})
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) location.reload();
+        });
+}
+
+document.getElementById('addFaceForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const res = await fetch('/add_face', {
+        method: 'POST',
+        body: formData
+    });
+    if (res.ok) {
+        alert('Berhasil ditambahkan!');
+        location.reload();
+    } else {
+        alert('Gagal!');
+    }
+};
+</script>
+{% endblock %}
+        

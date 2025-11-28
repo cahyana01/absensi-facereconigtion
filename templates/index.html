@@ -1,0 +1,69 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Kamera Real-Time</span>
+                <span id="status" class="badge bg-secondary">⏹️ Stopped</span>
+            </div>
+            <div class="video-container" style="height: 480px; background: #222;">
+                <img src="{{ url_for('video_feed') }}" id="videoFeed" style="height: 100%; object-fit: contain;">
+            </div>
+            <div class="controls">
+                <button class="btn btn-start btn-sm" onclick="startStream()">▶️ START</button>
+                <button class="btn btn-stop btn-sm" onclick="stopStream()">⏹️ STOP</button>
+                <button class="btn btn-outline-secondary btn-sm zoom-btn" onclick="setZoom(1.0)">1x</button>
+                <button class="btn btn-outline-secondary btn-sm zoom-btn" onclick="setZoom(1.5)">1.5x</button>
+                <button class="btn btn-outline-secondary btn-sm zoom-btn" onclick="setZoom(2.0)">2x</button>
+                <button class="btn btn-outline-secondary btn-sm res-btn" onclick="setResolution('original')">Resolusi Asli</button>
+                <button class="btn btn-outline-secondary btn-sm res-btn" onclick="setResolution('zoomout')">Zoom Out</button>
+                <span class="ms-3">Bounding Box: <span id="bbox-status">✅ ON</span></span>
+                <button class="btn btn-outline-info btn-sm ms-2" onclick="toggleBoundingBox()">Toggle</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Deteksi Terakhir</div>
+            <div class="card-body">
+                <h5 id="detected-name" class="text-primary">-</h5>
+                <p id="detected-id" class="text-muted">ID: -</p>
+                <p id="confidence" class="text-success">Confidence: -%</p>
+                <p id="timer-status" class="text-warning">Status: Menunggu...</p>
+                <div class="progress mt-3" style="height: 10px;">
+                    <div id="progress-bar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Statistik Hari Ini</div>
+            <div class="card-body">
+                <p>✅ Terdeteksi: <span id="today-count">0</span></p>
+                <p>👥 Total Wajah Terdaftar: <span id="face-count">0</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update UI dari server secara berkala
+setInterval(() => {
+    fetch('/detection_status')
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('detected-name').textContent = data.name || '-';
+            document.getElementById('detected-id').textContent = 'ID: ' + (data.id || '-');
+            document.getElementById('confidence').textContent = 'Confidence: ' + (data.confidence ? data.confidence.toFixed(1) + '%' : '-');
+            document.getElementById('timer-status').textContent = 'Status: ' + data.status;
+            document.getElementById('progress-bar').style.width = data.progress + '%';
+            document.getElementById('today-count').textContent = data.today_count;
+            document.getElementById('face-count').textContent = data.face_count;
+        });
+}, 1000);
+</script>
+{% endblock %}
+        

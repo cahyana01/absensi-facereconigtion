@@ -1,0 +1,12 @@
+
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8f9fa; }
+.card { border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+.btn-start { background: linear-gradient(135deg, #28a745, #218838); border: none; }
+.btn-stop { background: linear-gradient(135deg, #dc3545, #c82333); border: none; }
+.video-container { position: relative; overflow: hidden; border-radius: 10px; background: #000; }
+#videoFeed { width: 100%; display: block; }
+.controls { background: white; padding: 1rem; border-radius: 0 0 10px 10px; }
+.zoom-btn, .res-btn { margin: 0.2rem; }
+.table thead th { background: #f1f3f5; }
+.card-header { font-weight: 600; color: #495057; }
+        

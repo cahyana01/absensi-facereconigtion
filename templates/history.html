@@ -1,0 +1,26 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h3>Riwayat Deteksi</h3>
+<table id="historyTable" class="table table-striped">
+    <thead>
+        <tr>
+            <th>Waktu</th>
+            <th>ID</th>
+            <th>Nama</th>
+            <th>Confidence</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.timestamp }}</td>
+            <td>{{ log.person_id or '❌' }}</td>
+            <td>{{ log.name or 'Tidak Dikenali' }}</td>
+            <td>{{ "%.1f"|format(log.confidence) if log.confidence else '-' }}%</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+        

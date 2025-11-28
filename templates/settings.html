@@ -1,0 +1,48 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h3>Pengaturan Sistem</h3>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Encoding & Model</div>
+            <div class="card-body">
+                <button class="btn btn-warning" onclick="reencode()">🔄 Re-Encode Semua Wajah</button>
+                <p class="mt-2"><small>File encoding: <code>encoding_wajah.bin</code></small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Kamera</div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label>Device Index</label>
+                    <input type="number" id="camIndex" class="form-control" value="0">
+                    <button class="btn btn-outline-primary mt-2" onclick="setCamera()">💾 Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function reencode() {
+    if (!confirm('Proses ini bisa lama. Lanjutkan?')) return;
+    fetch('/reencode', {method: 'POST'})
+        .then(r => r.json())
+        .then(data => {
+            alert(data.message);
+        });
+}
+function setCamera() {
+    const idx = document.getElementById('camIndex').value;
+    fetch('/set_camera', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({index: parseInt(idx)})
+    }).then(() => alert('Kamera diupdate.'));
+}
+</script>
+{% endblock %}
+        
